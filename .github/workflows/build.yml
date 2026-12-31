@@ -1,0 +1,56 @@
+name: build
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: write}
+env:
+  VER: 1.0.${{ github.run_number }}
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install
+      - run: npm run web
+      - shell: bash
+        run: |
+          npm pkg set version=$VER repository=https://github.com/$GITHUB_REPOSITORY
+          npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21}
+      - env: {KEY: "${{ secrets.ANDROID_KEY }}"}
+        run: |
+          test -n "$KEY"
+          mkdir -p ~/.android && echo "$KEY" | base64 -d > ~/.android/debug.keystore
+      - run: |
+          npm install && npm run web
+          echo "const APP={v:'$VER',repo:'$GITHUB_REPOSITORY'};" > www/version.js
+          npx cap add android && npx cap sync android
+          sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"$VER\"/" android/app/build.gradle
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Mahami-$VER.apk
+      - uses: actions/upload-artifact@v4
+        with: {name: apk, path: "*.apk"}
+  release:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: out, merge-multiple: true}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release create v$VER out/* --repo $GITHUB_REPOSITORY --title v$VER
