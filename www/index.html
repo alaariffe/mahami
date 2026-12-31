@@ -76,8 +76,8 @@ $('login').onsubmit=async e=>{e.preventDefault();const P=firebase.auth.Auth.Pers
 $('reg').onsubmit=async e=>{e.preventDefault();if($('p1').value!==$('p2').value)return fail({message:'كلمتين السر مش زي بعض'});
   try{const c=await auth.createUserWithEmailAndPassword($('rmail').value,$('p1').value);await c.user.updateProfile({displayName:$('name').value});await c.user.sendEmailVerification()}catch(x){fail(x)}};
 $('forgot').onclick=()=>auth.sendPasswordResetEmail($('mail').value).then(()=>alert('بعتنالك رسالة على الإيميل')).catch(fail);
-$('resend').onclick=()=>auth.currentUser.sendEmailVerification().catch(fail);
-$('checked').onclick=async()=>{await auth.currentUser.reload().catch(fail);enter(auth.currentUser)};
+$('resend').onclick=()=>auth.currentUser.sendEmailVerification().then(()=>alert('اتبعتت رسالة على '+auth.currentUser.email+'\nبص في Spam كمان')).catch(x=>alert(x.code==='auth/too-many-requests'?'حاولت كتير، استنى شوية وجرّب تاني':'ما اتبعتتش: '+x.message));
+$('checked').onclick=async()=>{try{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);if(!auth.currentUser.emailVerified)return alert('لسه '+auth.currentUser.email+' مش متأكد. افتح اللينك اللي في الرسالة الأول');enter(auth.currentUser)}catch(x){alert('حصلت مشكلة: '+x.message)}};
 $('out').onclick=$('out2').onclick=()=>auth.signOut();
 function enter(u){if(stop)stop();stop=col=null;items=[];$('menu').hidden=$('sheet').hidden=$('settings').hidden=true;$('file').hidden=!u;$('pass').value=$('p1').value=$('p2').value='';
   if(!u||!u.emailVerified){view(u?'verify':'login');render();plan();return}
