@@ -41,6 +41,7 @@ jobs:
           npm install && npm run web
           echo "const APP={v:'$VER',repo:'$GITHUB_REPOSITORY'};" > www/version.js
           npx cap add android && npx cap sync android
+          R=android/app/src/main/res; rm -rf $R/mipmap-anydpi-v26; for f in $R/mipmap-*/ic_launcher*.png; do cp www/icon.png $f; done
           sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"$VER\"/" android/app/build.gradle
           cd android && chmod +x gradlew && ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../Mahami-$VER.apk
