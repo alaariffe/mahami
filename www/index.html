@@ -1,0 +1,91 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>مهامي</title>
+<style>
+body{margin:0;background:#0d2226;color:#e8f3f4;font:15px/1.6 Tahoma,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;padding:10px 14px;background:#153036;-webkit-app-region:drag;font-weight:bold}
+header button{-webkit-app-region:no-drag}
+main{padding:12px}input,button{font:inherit;color:inherit;background:#153036;border:1px solid #27464d;border-radius:10px;padding:8px}
+button{cursor:pointer}form{display:flex;gap:6px;flex-wrap:wrap}#new,#login input{flex:1 1 100%}
+ul{list-style:none;padding:0}li{display:flex;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid #27464d}
+.t{flex:1;min-width:0;overflow-wrap:anywhere}.done .t{text-decoration:line-through;opacity:.5}.done .c{background:#f2a81d;color:#000}
+.g{touch-action:none;cursor:grab;padding:4px 8px}li input{width:95px;padding:2px}#now{color:#f2a81d}
+</style></head><body>
+<header><span>مهامي</span><button id="x" hidden>×</button></header>
+<main>
+<form id="login" hidden><input id="mail" type="email" placeholder="الإيميل" required><input id="pass" type="password" placeholder="كلمة السر (6 حروف أو أكتر)" required minlength="6"><button>دخول / حساب جديد</button></form>
+<div id="app" hidden><p id="now"></p>
+<form id="form"><input id="new" placeholder="مهمة جديدة" required><input id="when" type="datetime-local"><button>ضيف</button></form>
+<ul id="list"></ul></div>
+<p id="err"></p></main>
+<script src="app.js"></script><script src="auth.js"></script><script src="firestore.js"></script><script src="config.js"></script><script src="version.js"></script>
+<script>
+const $=id=>document.getElementById(id),list=$('list');
+const LN=window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins.LocalNotifications;
+if(navigator.userAgent.includes('Electron')){$('x').hidden=false;$('x').onclick=()=>close()}
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+db.enablePersistence().catch(()=>{});
+let col,items=[],busy=false,last,stop;const told=new Set();
+const fail=e=>{$('err').textContent='حصلت مشكلة: '+e.message};
+$('login').onsubmit=async e=>{e.preventDefault();const m=$('mail').value,p=$('pass').value;
+  try{await auth.signInWithEmailAndPassword(m,p)}catch(x){try{await auth.createUserWithEmailAndPassword(m,p)}catch(y){fail(y)}}};
+auth.onAuthStateChanged(u=>{
+  $('login').hidden=!!u;$('app').hidden=!u;if(stop)stop();if(!u)return;
+  $('err').textContent='';col=db.collection('users/'+u.uid+'/tasks');
+  if(LN)LN.requestPermissions();
+  stop=col.orderBy('order').onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));render();plan()},fail);
+});
+const up=(t,d)=>col.doc(t.id).update(d).catch(fail);
+function el(tag,cls,text){const e=document.createElement(tag);e.className=cls;e.textContent=text||'';if(tag==='button')e.type='button';return e}
+function render(){
+  if(busy)return;
+  list.replaceChildren(...items.map(t=>{
+    const li=el('li',t.done?'done':''),g=el('button','g','≡'),c=el('button','c','✓'),s=el('span','t',t.text),w=el('input',''),d=el('button','','×');
+    li.dataset.id=t.id;w.type='datetime-local';w.value=t.due||'';w.style.width='150px';
+    c.onclick=()=>up(t,{done:!t.done});d.onclick=()=>col.doc(t.id).delete().catch(fail);
+    s.onclick=()=>{const v=prompt_(s,t)};
+    w.onfocus=()=>{busy=true};w.onblur=()=>{busy=false;if(w.value!==(t.due||''))up(t,{due:w.value});render()};
+    g.onpointerdown=e=>drag(e,li);
+    li.append(g,c,s,w,d);return li}));
+  tick();
+}
+function prompt_(s,t){busy=true;const i=el('input','t');i.value=t.text;i.style.width='auto';s.replaceWith(i);i.focus();
+  i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
+  i.onblur=()=>{busy=false;const v=i.value.trim();if(v&&v!==t.text)up(t,{text:v});render()}}
+function drag(e,li){e.preventDefault();busy=true;
+  const move=ev=>{const n=[...list.children].find(o=>{const r=o.getBoundingClientRect();return o!==li&&ev.clientY<r.top+r.height/2});if(n!==li.nextElementSibling)list.insertBefore(li,n||null)};
+  const end=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);busy=false;
+    const b=db.batch();[...list.children].forEach((c,i)=>{if(items.some(t=>t.id===c.dataset.id))b.update(col.doc(c.dataset.id),{order:i})});b.commit().catch(fail)};
+  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)}
+$('form').onsubmit=e=>{e.preventDefault();const v=$('new').value.trim();if(!v)return;
+  col.add({text:v,done:false,order:Date.now(),due:$('when').value}).catch(fail);e.target.reset()};
+function notify(body){if(!LN&&window.Notification)new Notification('مهامي',{body})}
+function tick(){
+  const cur=items.find(t=>!t.done);$('now').textContent=cur?'عليها الدور: '+cur.text:'';
+  if(last!==undefined&&cur&&cur.id!==last)notify('الدور على: '+cur.text);
+  last=cur?cur.id:'';
+  items.forEach(t=>{if(t.done||!t.due)return;const left=new Date(t.due)-Date.now(),k=left<=0?'وقتها خلص: ':left<=9e5?'قرّب وقتها: ':'';
+    if(k&&!told.has(k+t.id+t.due)){told.add(k+t.id+t.due);notify(k+t.text)}});
+}
+setInterval(tick,15000);
+async function checkUpdate(){
+  if(!LN||!APP.repo)return;
+  try{
+    const r=await(await fetch('https://api.github.com/repos/'+APP.repo+'/releases/latest')).json();
+    const apk=(r.assets||[]).find(a=>a.name.endsWith('.apk'));
+    if(apk&&r.tag_name!=='v'+APP.v&&confirm('فيه تحديث جديد '+r.tag_name+'، تبدأه؟'))location.href=apk.browser_download_url;
+  }catch(e){}
+}
+checkUpdate();
+// على الموبايل: إشعارات مجدولة بتشتغل حتى والأبلكيشن مقفول
+let chain=Promise.resolve();
+function plan(){if(!LN)return;chain=chain.then(async()=>{
+  const {notifications}=await LN.getPending();if(notifications.length)await LN.cancel({notifications});
+  const out=[];let id=1;
+  const add=(body,at)=>{if(at>Date.now())out.push({id:id++,title:'مهامي',body,schedule:{at:new Date(at),allowWhileIdle:true}})};
+  const cur=items.find(t=>!t.done);if(cur)add('عليها الدور: '+cur.text,Date.now()+3000*(cur.id!==localStorage.cur));
+  localStorage.cur=cur?cur.id:'';
+  items.filter(t=>!t.done&&t.due).forEach(t=>{const d=+new Date(t.due);add('قرّب وقتها: '+t.text,d-9e5);add('وقتها خلص: '+t.text,d)});
+  if(out.length)await LN.schedule({notifications:out});
+}).catch(fail)}
+</script></body></html>
