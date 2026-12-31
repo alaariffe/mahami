@@ -1,2 +1,2 @@
 const {contextBridge,ipcRenderer}=require('electron');
-contextBridge.exposeInMainWorld('pc',{send:(n,v)=>ipcRenderer.send(n,v)});
+contextBridge.exposeInMainWorld('pc',{hide:()=>ipcRenderer.send('hide')});

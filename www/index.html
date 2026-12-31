@@ -1,135 +1,148 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>مهامي</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>مهامي</title>
 <style>
-:root{--bg:#0d2226;--card:#153036;--line:#27464d}
-:root.black{--bg:#000;--card:#111;--line:#333}
-[hidden]{display:none!important}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#e8f3f4;font:14px/1.6 Tahoma,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--card);-webkit-app-region:drag}
-header b{flex:1}header button{-webkit-app-region:no-drag}.locked header{-webkit-app-region:no-drag}
-main,#panel{padding:10px}
-input,button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 9px;color-scheme:dark}
-button{cursor:pointer}form{display:flex;gap:6px;flex-wrap:wrap}#new,#login>input{flex:1 1 100%}
-ul{list-style:none;padding:0}li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
-.t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.left{color:#f2a81d;direction:ltr;font-size:12px}.late .left{color:#ff6b57}
-.done .t{text-decoration:line-through;opacity:.5}.done .c{background:#f2a81d;color:#000}
-.g{touch-action:none;cursor:grab}.edit input{flex:1 1 100%}#now{color:#f2a81d}
-#panel{background:var(--card);border-bottom:2px solid var(--line)}#panel label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
-#panel h4{margin:12px 0 4px;color:#f2a81d}#panel input[type=file],#city{max-width:190px}
+:root{--bg:#fff;--card:#f1f1f3;--fg:#222228;--line:#d8d8de;--red:#d92d35}
+.black{--bg:#000;--card:#141414;--fg:#eee;--line:#333}.gray{--bg:#2b2d31;--card:#383a40;--fg:#eee;--line:#50535a}.olive{--bg:#22291c;--card:#2f3827;--fg:#eef0e6;--line:#4b5640}
+[hidden]{display:none!important}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 Tahoma,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;gap:6px;padding:8px;background:var(--card);-webkit-app-region:drag}header button{-webkit-app-region:no-drag}header i{flex:1}
+input,button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 11px}button{cursor:pointer}
+.main{background:var(--red);border-color:var(--red);color:#fff}
+.auth{min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:24px}
+main,.page{padding:10px}.page{position:fixed;inset:env(safe-area-inset-top) 0 0;background:var(--bg);overflow:auto;z-index:2}
+#menu{position:absolute;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;gap:4px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:8px 0}.tabs button{flex:1}.on{border-color:var(--red);color:var(--red)}
+#ring{width:92px;height:92px;border-radius:50%;margin:10px auto;display:grid;place-items:center}#ring b{width:72px;height:72px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+ul{list-style:none;padding:0}li{display:flex;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.t{flex:1;min-width:0}.t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}small{color:var(--red)}.g{touch-action:none;cursor:grab}
+#wheel{display:flex;direction:ltr;gap:6px;justify-content:center;margin-top:30vh}#wheel div{height:120px;width:64px;overflow:auto;scroll-snap-type:y mandatory;padding:40px 0;text-align:center;border-block:1px solid var(--line);scrollbar-width:none}
+#wheel p{margin:0;height:40px;line-height:40px;scroll-snap-align:center;font-size:18px}
 </style></head><body>
-<header><b>مهامي</b><button id="gear">⚙</button><button id="lock" hidden>🔓</button><button id="x" hidden>×</button></header>
-<div id="panel" hidden>
-<h4>الشكل</h4><label>اللون<select id="theme"><option value="">الحالي</option><option value="black">أسود</option></select></label>
-<label id="opRow" hidden>الشفافية<input id="opacity" type="range" min="0.3" max="1" step="0.05"></label>
-<h4>الصوت</h4><label>درجة الصوت<input id="volume" type="range" min="0" max="1" step="0.1"></label>
-<label>نغمة من الجهاز<input id="tone" type="file" accept="audio/*"></label><button id="test">جرّب</button> <button id="plain">النغمة العادية</button>
-<h4>مواعيد الصلاة</h4><label>تنبيه قبل الصلاة<input id="prayOn" type="checkbox"></label>
-<label>قبلها بـ<select id="lead"><option value="1">دقيقة</option><option value="2">دقيقتين</option><option value="3">3 دقايق</option><option value="4">4 دقايق</option><option value="5">5 دقايق</option></select></label>
-<label>المدينة (بالإنجليزي)<input id="city"></label><div id="prayers"></div>
-<p><button id="out" hidden>تسجيل الخروج</button></p></div>
-<main>
-<form id="login" hidden><input id="mail" type="email" placeholder="الإيميل" required><input id="pass" type="password" placeholder="كلمة السر" required minlength="6"><label><input id="keep" type="checkbox" checked> افتكرني</label><button>دخول / حساب جديد</button></form>
-<div id="app" hidden><div id="now"></div>
-<form id="form"><input id="new" placeholder="مهمة جديدة" required><input id="when" type="datetime-local"><button>ضيف</button></form><ul id="list"></ul></div>
-<p id="err"></p></main>
+<header><button id="file" hidden>File</button><button id="about">About</button><i></i><button id="hide" hidden title="إخفاء">↘</button><button id="x" hidden>×</button></header>
+<div id="menu" hidden><button id="openSet">Settings</button><button id="out">Logout</button></div>
+<form id="login" class="auth" hidden><input id="mail" type="email" placeholder="البريد الإلكتروني" required><input id="pass" type="password" placeholder="كلمة المرور" required><label><input id="keep" type="checkbox" checked> تذكرني</label><button type="button" id="goReg">التسجيل</button><button class="main">تسجيل الدخول</button><button type="button" id="forgot">نسيت كلمة السر</button></form>
+<form id="reg" class="auth" hidden><input id="name" placeholder="اسم المستخدم" required><input id="rmail" type="email" placeholder="البريد الإلكتروني" required><input id="p1" type="password" placeholder="كلمة السر" required minlength="6"><input id="p2" type="password" placeholder="إعادة كلمة السر" required><button class="main">إنشاء الحساب</button><button type="button" id="back">رجوع</button></form>
+<div id="verify" class="auth" hidden>بعتنالك رسالة تأكيد على إيميلك. دوس على اللينك اللي فيها (بص في Spam كمان).<button class="main" id="checked">أكدت، ادخل</button><button id="resend">ابعت تاني</button><button id="out2">خروج</button></div>
+<main id="app" hidden><div class="row tabs"><button data-p="day">اليومية</button><button data-p="week">الأسبوعية</button><button data-p="month">الشهرية</button></div>
+<div id="ring"><b></b></div><button id="add" class="main" style="width:100%">＋ إضافة إشعار</button><ul id="list"></ul><button id="showDone"></button><ul id="done" hidden></ul></main>
+<div id="sheet" class="page" hidden><input id="text" placeholder="اسم المهمة" style="width:100%">
+<div class="row"><label><input type="radio" name="cat" value="Project">Project</label><label><input type="radio" name="cat" value="Personal">Personal</label><label><input type="radio" name="cat" value="Habit">Habit</label></div>
+<div id="more" hidden><div class="row">القائمة<select id="period"><option value="day">اليومية</option><option value="week">الأسبوعية</option><option value="month">الشهرية</option></select></div>
+<div class="row">البداية<button id="start"></button></div><div class="row">النهاية<button id="end"></button></div><small id="remain"></small>
+<div class="row">نبهني قبل البداية<select id="before"></select></div><div class="row">نبهني قبل النهاية<select id="beforeEnd"></select></div>
+<label><input id="repeat" type="checkbox"> تتكرر كل يوم</label></div>
+<div class="row"><button id="save" class="main">حفظ</button><button id="cancel">إلغاء</button></div></div>
+<div id="settings" class="page" hidden><div class="row tabs"><button data-s="gen">General</button><button data-s="snd">Sound</button><button data-s="pry">Pray</button></div>
+<section id="gen"><div class="row">اللون<select id="theme"><option value="">أبيض</option><option value="black">أسود</option><option value="gray">رصاصي غامق</option><option value="olive">زيتي غامق</option></select></div></section>
+<section id="snd"><div class="row">صوت الإشعار<select id="tone"></select></div><div class="row">من الجهاز<input type="file" id="toneF" accept="audio/*"></div><div class="row">صوت الصلاة<select id="ptone"></select></div><div class="row">من الجهاز<input type="file" id="ptoneF" accept="audio/*"></div><div class="row">مستوى الصوت<input id="volume" type="range" min="0" max="1" step="0.1"></div></section>
+<section id="pry"><div class="row">تنبيه الصلاة<input id="prayOn" type="checkbox"></div><div class="row">قبلها بالدقايق<select id="lead"></select></div><div class="row">المدينة<input id="city"></div><div id="prayers"></div></section><button id="close">تم</button></div>
+<div id="info" class="page" hidden><h3>مهامي</h3><p id="ver"></p><p>المطور: Ala Owaida</p><button id="closeInfo">إغلاق</button></div>
+<div id="picker" class="page" hidden><div id="wheel"></div><p style="text-align:center">شهر · يوم · ساعة · دقيقة</p><div class="row"><button id="pickOk" class="main">تمام</button><button id="pickNo">إلغاء</button></div></div>
+<p id="err" style="padding:0 10px;color:var(--red)"></p>
 <script src="app.js"></script><script src="auth.js"></script><script src="firestore.js"></script><script src="config.js"></script><script src="version.js"></script>
 <script>
-const $=id=>document.getElementById(id),list=$('list'),root=document.documentElement;
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
 const LN=window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins.LocalNotifications;
-const NAMES={Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
-let set={theme:'',opacity:0.9,volume:0.7,prayOn:false,lead:'5',city:'Cairo',pick:Object.keys(NAMES)};
+const NAMES={Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'},TONES={bell:['جرس',[880]],two:['نغمتين',[660,990]],up:['صاعدة',[523,659,784]],soft:['هادية',[392,330]],file:['من الجهاز',[]]};
+let set={theme:'',volume:.7,tone:'bell',ptone:'soft',prayOn:false,lead:'5',city:'Cairo',pick:Object.keys(NAMES)};
 try{set={...set,...JSON.parse(localStorage.set||'{}')}}catch(e){}
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore();db.enablePersistence().catch(()=>{});
-let col,items=[],busy=false,last,stop,times=[],audio;const told=new Set();
-const fail=e=>{$('err').textContent='حصلت مشكلة: '+e.message};
-function el(tag,cls,text){const e=document.createElement(tag);e.className=cls||'';e.textContent=text||'';if(tag==='button')e.type='button';return e}
-// الإعدادات
-function apply(){root.classList.toggle('black',set.theme==='black');if(window.pc)pc.send('opacity',+set.opacity);localStorage.set=JSON.stringify(set)}
-['theme','opacity','volume','lead','city','prayOn'].forEach(k=>{const e=$(k),c=k==='prayOn';c?e.checked=set[k]:e.value=set[k];
-  e.onchange=()=>{set[k]=c?e.checked:e.value;apply();if(k==='city'||c)loadTimes();else plan()}});
-Object.entries(NAMES).forEach(([k,n])=>{const l=el('label','',n),c=el('input');c.type='checkbox';c.checked=set.pick.includes(k);
-  c.onchange=()=>{set.pick=c.checked?[...set.pick,k]:set.pick.filter(p=>p!==k);apply();plan()};l.append(c);$('prayers').append(l)});
-$('gear').onclick=()=>{$('panel').hidden=!$('panel').hidden};
-if(window.pc){$('x').hidden=$('lock').hidden=$('opRow').hidden=false;$('x').onclick=()=>close();
-  let locked=false;
-  $('lock').onclick=()=>{locked=!locked;pc.send('lock',locked);root.classList.toggle('locked',locked);$('lock').textContent=locked?'🔒':'🔓';$('panel').hidden=true};
-  $('lock').onmouseenter=()=>{if(locked)pc.send('through',false)};$('lock').onmouseleave=()=>{if(locked)pc.send('through',true)}}
-// الصوت
-function beep(){const v=+set.volume;
-  if(localStorage.tone){const a=new Audio(localStorage.tone);a.volume=v;a.play().catch(()=>{});return}
-  try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();g.gain.value=v;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.5)}catch(e){}}
-$('test').onclick=beep;$('plain').onclick=()=>{localStorage.removeItem('tone');$('tone').value=''};
-$('tone').onchange=()=>{const f=$('tone').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{localStorage.tone=r.result}catch(e){alert('الملف كبير، اختار نغمة أقصر')}};r.readAsDataURL(f)};
-function notify(body){beep();if(!LN&&window.Notification)new Notification('مهامي',{body,silent:true})}
-// مواعيد الصلاة: النهاردة وبكرة
-async function loadTimes(){
-  if(!set.prayOn){times=[];plan();return}
-  try{const out=[];
-    for(const add of [0,1]){const d=new Date();d.setDate(d.getDate()+add);
-      const day=[d.getDate(),d.getMonth()+1,d.getFullYear()].map(n=>String(n).padStart(2,'0')).join('-');
+const auth=firebase.auth(),db=firebase.firestore();db.enablePersistence().catch(()=>{});auth.languageCode='ar';
+let col,items=[],tab='day',busy=false,stop,times=[],audio,editing,range={},picking;const told=new Set();
+const fail=e=>{$('err').textContent='حصلت مشكلة: '+e.message;setTimeout(()=>$('err').textContent='',8000)};
+function el(tag,cls,text){const e=document.createElement(tag);e.className=cls||'';e.textContent=text??'';if(tag==='button')e.type='button';return e}
+const opts=(id,list)=>$(id).replaceChildren(...list.map(([v,n])=>{const o=el('option','',n);o.value=v;return o}));
+const mins=n=>Array.from({length:n},(_,i)=>[i+1,(i+1)+' دقيقة']);
+opts('before',mins(15));opts('beforeEnd',mins(15));opts('lead',mins(5));['tone','ptone'].forEach(i=>opts(i,Object.entries(TONES).map(([k,v])=>[k,v[0]])));
+// إعدادات
+function apply(){document.documentElement.className=set.theme;localStorage.set=JSON.stringify(set)}
+function play(prayer){const k=prayer?'ptone':'tone',file=localStorage[k+'F'];
+  if(set[k]==='file'&&file){const a=new Audio(file);a.volume=+set.volume;a.play().catch(()=>{});return}
+  try{audio=audio||new AudioContext();(TONES[set[k]][1].length?TONES[set[k]][1]:[880]).forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.3;o.frequency.value=f;g.gain.value=+set.volume;o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.28)})}catch(e){}}
+['theme','tone','ptone','volume','prayOn','lead','city'].forEach(k=>{const e=$(k),c=k==='prayOn';c?e.checked=set[k]:e.value=set[k];
+  e.onchange=()=>{set[k]=c?e.checked:e.value;apply();if(/tone|volume/.test(k))play(k==='ptone');else if(c||k==='city')loadTimes();else plan()}});
+['tone','ptone'].forEach(k=>$(k+'F').onchange=()=>{const f=$(k+'F').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{localStorage[k+'F']=r.result;set[k]=$(k).value='file';apply();play(k==='ptone')}catch(e){alert('الملف كبير، اختار نغمة أقصر')}};r.readAsDataURL(f)});
+Object.entries(NAMES).forEach(([k,n])=>{const l=el('label','row',n),c=el('input');c.type='checkbox';c.checked=set.pick.includes(k);c.onchange=()=>{set.pick=c.checked?[...set.pick,k]:set.pick.filter(p=>p!==k);apply();plan()};l.append(c);$('prayers').append(l)});
+const sec=s=>{all('section').forEach(x=>x.hidden=x.id!==s);all('[data-s]').forEach(b=>b.className=b.dataset.s===s?'on':'')};
+all('[data-s]').forEach(b=>b.onclick=()=>sec(b.dataset.s));sec('gen');
+$('file').onclick=()=>$('menu').hidden=!$('menu').hidden;
+$('openSet').onclick=()=>{$('menu').hidden=true;$('settings').hidden=false};$('close').onclick=()=>$('settings').hidden=true;
+$('about').onclick=()=>{$('ver').textContent='الإصدار: '+APP.v;$('info').hidden=false};$('closeInfo').onclick=()=>$('info').hidden=true;
+if(window.pc){$('hide').hidden=$('x').hidden=false;$('hide').onclick=()=>pc.hide();$('x').onclick=()=>close()}
+// الحساب
+const view=v=>['login','reg','verify','app'].forEach(i=>$(i).hidden=i!==v);
+$('goReg').onclick=()=>view('reg');$('back').onclick=()=>view('login');
+$('login').onsubmit=async e=>{e.preventDefault();const P=firebase.auth.Auth.Persistence;
+  try{await auth.setPersistence($('keep').checked?P.LOCAL:P.SESSION);await auth.signInWithEmailAndPassword($('mail').value,$('pass').value)}catch(x){fail({message:'تأكد من الإيميل وكلمة السر والنت'})}};
+$('reg').onsubmit=async e=>{e.preventDefault();if($('p1').value!==$('p2').value)return fail({message:'كلمتين السر مش زي بعض'});
+  try{const c=await auth.createUserWithEmailAndPassword($('rmail').value,$('p1').value);await c.user.updateProfile({displayName:$('name').value});await c.user.sendEmailVerification()}catch(x){fail(x)}};
+$('forgot').onclick=()=>auth.sendPasswordResetEmail($('mail').value).then(()=>alert('بعتنالك رسالة على الإيميل')).catch(fail);
+$('resend').onclick=()=>auth.currentUser.sendEmailVerification().catch(fail);
+$('checked').onclick=async()=>{await auth.currentUser.reload().catch(fail);enter(auth.currentUser)};
+$('out').onclick=$('out2').onclick=()=>auth.signOut();
+function enter(u){if(stop)stop();stop=col=null;items=[];$('menu').hidden=$('sheet').hidden=$('settings').hidden=true;$('file').hidden=!u;$('pass').value=$('p1').value=$('p2').value='';
+  if(!u||!u.emailVerified){view(u?'verify':'login');render();plan();return}
+  view('app');col=db.collection('users/'+u.uid+'/tasks');if(LN)LN.requestPermissions();
+  stop=col.orderBy('order').onSnapshot(s=>{items=s.docs.map(d=>{const t={id:d.id,...d.data()};t.end=t.end??t.due??'';t.period=t.period||'day';return t});rollover();render();plan()},fail)}
+auth.onAuthStateChanged(enter);
+// المهام
+const up=(id,d)=>col.doc(id).update(d).catch(fail);
+const local=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+function rollover(){const today=new Date().toDateString();items.forEach(t=>{if(!t.repeat||!t.done||new Date(t.doneAt).toDateString()===today)return;
+  const move=s=>s?local(new Date()).slice(0,10)+s.slice(10):'';t.done=false;t.start=move(t.start);t.end=move(t.end);up(t.id,{done:false,start:t.start,end:t.end})})}
+function dur(ms){const m=Math.round(Math.abs(ms)/6e4);return m>=1440?Math.floor(m/1440)+'d '+Math.floor(m%1440/60)+'h':m>=60?Math.floor(m/60)+'h '+m%60+'m':m+'m'}
+function info(t){const n=Date.now(),s=t.start&&new Date(t.start)-n,e=t.end&&new Date(t.end)-n;return s>0?'تبدأ بعد '+dur(s):e?(e>0?'فاضل ':'متأخرة ')+dur(e):''}
+function row(t){const li=el('li'),g=el('button','g','≡'),c=el('button','',t.done?'↺':'✓'),m=el('div','t'),ed=el('button','','⚙'),d=el('button','','×');
+  li.dataset.id=t.id;m.append(el('div','',t.text),el('small','',[t.cat,t.done?'':info(t)].filter(Boolean).join(' · ')));
+  c.onclick=()=>up(t.id,{done:!t.done,doneAt:Date.now()});ed.onclick=()=>openSheet(t);d.onclick=()=>confirm('تمسح المهمة؟')&&col.doc(t.id).delete().catch(fail);
+  g.onpointerdown=e=>drag(e,li);li.append(...(t.done?[c,m,d]:[g,c,m,ed,d]));return li}
+function render(){if(busy)return;
+  all('[data-p]').forEach(b=>b.className=b.dataset.p===tab?'on':'');
+  const since=new Date().setHours(0,0,0,0)-{day:0,week:6,month:29}[tab]*864e5;
+  const mine=items.filter(t=>t.period===tab),open=mine.filter(t=>!t.done),fin=mine.filter(t=>t.done),recent=fin.filter(t=>t.doneAt>=since).length;
+  const pct=open.length+recent?Math.round(recent/(open.length+recent)*100):0;
+  $('ring').style.background=`conic-gradient(var(--red) ${pct}%,var(--line) 0)`;$('ring').firstChild.textContent=pct+'%';
+  $('list').replaceChildren(...open.map(row));$('done').replaceChildren(...fin.map(row));$('showDone').textContent='تم إنجازه ('+fin.length+')'}
+all('[data-p]').forEach(b=>b.onclick=()=>{tab=b.dataset.p;render()});$('showDone').onclick=()=>$('done').hidden=!$('done').hidden;
+function drag(e,li){e.preventDefault();busy=true;const L=$('list');
+  const move=ev=>{const n=[...L.children].find(o=>{const r=o.getBoundingClientRect();return o!==li&&ev.clientY<r.top+r.height/2});if(n!==li.nextElementSibling)L.insertBefore(li,n||null)};
+  const end=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);busy=false;
+    const b=db.batch();[...L.children].forEach((c,i)=>{if(items.some(t=>t.id===c.dataset.id))b.update(col.doc(c.dataset.id),{order:i})});b.commit().catch(fail)};
+  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)}
+// نافذة الإضافة
+const cats=all('[name=cat]');cats.forEach(c=>c.onchange=()=>$('more').hidden=false);
+function showRange(){['start','end'].forEach(k=>$(k).textContent=range[k]?new Date(range[k]).toLocaleString('ar-EG',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'اختار');$('remain').textContent=info(range)}
+function openSheet(t){editing=t&&t.id;t=t||{period:tab,before:5,beforeEnd:5};$('text').value=t.text||'';cats.forEach(c=>c.checked=c.value===t.cat);$('more').hidden=!t.cat;
+  ['period','before','beforeEnd'].forEach(k=>$(k).value=t[k]||(k==='period'?'day':5));$('repeat').checked=!!t.repeat;range={start:t.start||'',end:t.end||''};showRange();$('sheet').hidden=false}
+$('add').onclick=()=>openSheet();$('cancel').onclick=()=>$('sheet').hidden=true;
+$('save').onclick=()=>{const text=$('text').value.trim(),cat=cats.find(c=>c.checked)?.value;if(!text||!cat)return alert('اكتب الاسم واختار النوع');
+  if(range.start&&range.end&&range.end<=range.start)return alert('النهاية لازم تكون بعد البداية');
+  const d={text,cat,...range,period:$('period').value,before:+$('before').value,beforeEnd:+$('beforeEnd').value,repeat:$('repeat').checked};
+  editing?up(editing,d):col.add({...d,done:false,order:Date.now()}).catch(fail);tab=d.period;$('sheet').hidden=true;render()};
+// عجلة التاريخ والوقت
+function openPicker(k){picking=k;const d=range[k]?new Date(range[k]):new Date();$('picker').hidden=false;
+  $('wheel').replaceChildren(...[[1,12,d.getMonth()+1],[1,31,d.getDate()],[0,23,d.getHours()],[0,59,d.getMinutes()]].map(([a,b,v])=>{const c=el('div');c.dataset.a=a;
+    for(let i=a;i<=b;i++){const p=el('p','',String(i).padStart(2,'0'));p.onclick=()=>c.scrollTo({top:(i-a)*40,behavior:'smooth'});c.append(p)}
+    requestAnimationFrame(()=>c.scrollTop=(v-a)*40);return c}))}
+$('start').onclick=()=>openPicker('start');$('end').onclick=()=>openPicker('end');$('pickNo').onclick=()=>$('picker').hidden=true;
+$('pickOk').onclick=()=>{const [m,day,h,min]=[...$('wheel').children].map(c=>Math.round(c.scrollTop/40)+ +c.dataset.a);
+  const now=new Date(),y=now.getFullYear()+(m-1<now.getMonth()?1:0);range[picking]=local(new Date(y,m-1,Math.min(day,new Date(y,m,0).getDate()),h,min));$('picker').hidden=true;showRange()};
+// التنبيهات
+function events(){const out=[];
+  if(col)items.forEach(t=>{if(t.done)return;const add=(v,off,msg)=>{if(v)out.push({at:new Date(v)-off*6e4,end:+new Date(v)+6e4,body:msg+t.text})};
+    add(t.start,t.before||5,'قرّب تبدأ: ');add(t.end,t.beforeEnd||5,'قرّب تنتهي: ');add(t.end,0,'وقتها خلص: ')});
+  if(set.prayOn)times.filter(p=>set.pick.includes(p.k)).forEach(p=>out.push({at:p.at-set.lead*6e4,end:p.at,body:'قرّبت صلاة '+NAMES[p.k],pray:true}));
+  return out}
+function tick(){const n=Date.now();events().forEach(e=>{const key=e.body+e.at;if(n<e.at||n>=e.end||told.has(key))return;told.add(key);play(e.pray);if(!LN&&window.Notification)new Notification('مهامي',{body:e.body,silent:true})});if($('sheet').hidden)render()}
+let chain=Promise.resolve();
+function plan(){tick();if(!LN)return;chain=chain.then(async()=>{const {notifications}=await LN.getPending();if(notifications.length)await LN.cancel({notifications});
+  const out=events().filter(e=>e.at>Date.now()).sort((a,b)=>a.at-b.at).slice(0,60).map((e,i)=>({id:i+1,title:'مهامي',body:e.body,schedule:{at:new Date(e.at),allowWhileIdle:true}}));
+  if(out.length)await LN.schedule({notifications:out})}).catch(fail)}
+async function loadTimes(){if(!set.prayOn){times=[];return plan()}
+  try{const out=[];for(const add of [0,1]){const d=new Date();d.setDate(d.getDate()+add);const day=[d.getDate(),d.getMonth()+1,d.getFullYear()].map(n=>String(n).padStart(2,'0')).join('-');
       const j=await(await fetch('https://api.aladhan.com/v1/timingsByCity/'+day+'?country=Egypt&method=5&city='+encodeURIComponent(set.city))).json();
       for(const k in NAMES){const [h,m]=j.data.timings[k].split(':');out.push({k,at:new Date(d).setHours(+h,+m,0,0)})}}
-    times=out;localStorage.times=JSON.stringify(out);
-  }catch(e){try{times=JSON.parse(localStorage.times||'[]')}catch(x){}$('err').textContent='مواعيد الصلاة ما اتحدثتش، اتأكد من النت والمدينة.'}
-  plan();
-}
-// الدخول
-$('login').onsubmit=async e=>{e.preventDefault();const m=$('mail').value,p=$('pass').value,P=firebase.auth.Auth.Persistence;$('err').textContent='';
-  try{await auth.setPersistence($('keep').checked?P.LOCAL:P.SESSION);
-    try{await auth.signInWithEmailAndPassword(m,p)}catch(x){try{await auth.createUserWithEmailAndPassword(m,p)}catch(y){fail(y.code==='auth/email-already-in-use'?{message:'كلمة السر غلط'}:y)}}
-  }catch(z){fail(z)}};
-$('out').onclick=()=>auth.signOut();
-auth.onAuthStateChanged(u=>{
-  $('login').hidden=!!u;$('app').hidden=!u;$('out').hidden=!u;if(stop)stop();items=[];last=undefined;$('pass').value='';
-  if(!u){$('panel').hidden=true;col=null;render();plan();return}
-  col=db.collection('users/'+u.uid+'/tasks');if(LN)LN.requestPermissions();
-  stop=col.orderBy('order').onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));render();plan()},fail);
-});
-// المهام
-const up=(t,d)=>col.doc(t.id).update(d).catch(fail);
-function left(due){const m=Math.round((new Date(due)-Date.now())/6e4),a=Math.abs(m);
-  const s=a>=1440?Math.floor(a/1440)+'d':a>=60?Math.floor(a/60)+'h'+(a%60?' '+a%60+'m':''):a+'m';return m<0?'-'+s:s}
-function render(){
-  if(busy)return;
-  list.replaceChildren(...items.map(t=>{
-    const li=el('li',t.done?'done':''),g=el('button','g','≡'),c=el('button','c','✓'),s=el('span','t',t.text),r=el('span','left'),e=el('button','','⚙'),d=el('button','','×');
-    li.dataset.id=t.id;s.title=t.text;if(t.due&&!t.done){r.textContent=left(t.due);if(new Date(t.due)<Date.now())li.classList.add('late')}
-    c.onclick=()=>up(t,{done:!t.done});d.onclick=()=>col.doc(t.id).delete().catch(fail);e.onclick=()=>edit(t,li);
-    g.onpointerdown=ev=>drag(ev,li);li.append(g,c,s,r,e,d);return li}));
-}
-function edit(t,li){busy=true;li.className='edit';
-  const n=el('input'),w=el('input'),ok=el('button','','حفظ'),no=el('button','','إلغاء');n.value=t.text;w.type='datetime-local';w.value=t.due||'';
-  ok.onclick=()=>{busy=false;up(t,{text:n.value.trim()||t.text,due:w.value});render()};no.onclick=()=>{busy=false;render()};
-  li.replaceChildren(n,w,ok,no);n.focus()}
-function drag(e,li){e.preventDefault();busy=true;
-  const move=ev=>{const n=[...list.children].find(o=>{const r=o.getBoundingClientRect();return o!==li&&ev.clientY<r.top+r.height/2});if(n!==li.nextElementSibling)list.insertBefore(li,n||null)};
-  const end=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);busy=false;
-    const b=db.batch();[...list.children].forEach((c,i)=>{if(items.some(t=>t.id===c.dataset.id))b.update(col.doc(c.dataset.id),{order:i})});b.commit().catch(fail)};
-  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)}
-$('form').onsubmit=e=>{e.preventDefault();const v=$('new').value.trim();if(!v)return;col.add({text:v,done:false,order:Date.now(),due:$('when').value}).catch(fail);e.target.reset()};
-// التنبيهات
-const prays=()=>set.prayOn?times.filter(p=>set.pick.includes(p.k)).map(p=>({body:'قرّبت صلاة '+NAMES[p.k],at:p.at-set.lead*6e4,end:p.at})):[];
-function tick(){
-  const cur=items.find(t=>!t.done);$('now').textContent=cur?'عليها الدور: '+cur.text:'';
-  if(last!==undefined&&cur&&cur.id!==last)notify('الدور على: '+cur.text);
-  if(items.length)last=cur?cur.id:'';
-  items.forEach(t=>{if(t.done||!t.due)return;const l=new Date(t.due)-Date.now(),k=l<=0?'وقتها خلص: ':l<=9e5?'قرّب وقتها: ':'';
-    if(k&&!told.has(k+t.id+t.due)){told.add(k+t.id+t.due);notify(k+t.text)}});
-  prays().forEach(p=>{const n=Date.now();if(n>=p.at&&n<p.end&&!told.has(p.body+p.end)){told.add(p.body+p.end);notify(p.body)}});
-  render();
-}
-let chain=Promise.resolve();
-function plan(){tick();if(!LN)return;chain=chain.then(async()=>{
-  const {notifications}=await LN.getPending();if(notifications.length)await LN.cancel({notifications});
-  const out=[];let id=1;
-  const add=(body,at)=>{if(at>Date.now())out.push({id:id++,title:'مهامي',body,schedule:{at:new Date(at),allowWhileIdle:true}})};
-  if(auth.currentUser){items.filter(t=>!t.done&&t.due).forEach(t=>{const d=+new Date(t.due);add('قرّب وقتها: '+t.text,d-9e5);add('وقتها خلص: '+t.text,d)});prays().forEach(p=>add(p.body,p.at))}
-  if(out.length)await LN.schedule({notifications:out});
-}).catch(fail)}
-async function checkUpdate(){if(!LN||!APP.repo)return;
-  try{const r=await(await fetch('https://api.github.com/repos/'+APP.repo+'/releases/latest')).json(),apk=(r.assets||[]).find(a=>a.name.endsWith('.apk'));
-    if(apk&&r.tag_name!=='v'+APP.v&&confirm('فيه تحديث جديد '+r.tag_name+'، تبدأه؟'))location.href=apk.browser_download_url}catch(e){}}
+    times=out;localStorage.times=JSON.stringify(out)}catch(e){try{times=JSON.parse(localStorage.times||'[]')}catch(x){}fail({message:'مواعيد الصلاة ما اتحدثتش'})}plan()}
+async function checkUpdate(){if(!LN||!APP.repo)return;try{const r=await(await fetch('https://api.github.com/repos/'+APP.repo+'/releases/latest')).json(),apk=(r.assets||[]).find(a=>a.name.endsWith('.apk'));
+  if(apk&&r.tag_name!=='v'+APP.v&&confirm('فيه تحديث جديد '+r.tag_name+'، تبدأه؟'))location.href=apk.browser_download_url}catch(e){}}
 apply();loadTimes();checkUpdate();setInterval(tick,15000);setInterval(loadTimes,36e5);
 </script></body></html>
